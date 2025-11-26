@@ -1,0 +1,56 @@
+﻿<!DOCTYPE html>
+<html lang=\"ko\">
+<head>
+    <meta charset=\"UTF-8\">
+    <title>AI Sports Coach</title>
+    <style>
+        body { font-family: Arial; background:#f2f2f2; padding:20px; }
+        #chat-box { width:100%; max-width:600px; margin:auto; background:white; padding:20px; border-radius:10px; height:500px; overflow-y:auto; }
+        .msg-user { text-align:right; color:#1a73e8; margin:10px 0; }
+        .msg-bot { text-align:left; color:#000; margin:10px 0; }
+        #input-area { width:100%; max-width:600px; margin:20px auto; display:flex; gap:10px; }
+        #question { flex:1; padding:10px; border-radius:5px; border:1px solid #ccc; }
+        button { padding:10px 20px; border:none; background:#1a73e8; color:white; border-radius:5px; cursor:pointer; }
+    </style>
+</head>
+<body>
+
+<h2 style=\"text-align:center;\">AI 스포츠 코치 챗봇</h2>
+
+<div id=\"chat-box\"></div>
+
+<div id=\"input-area\">
+    <input id=\"question\" type=\"text\" placeholder=\"질문을 입력하세요 (예: 아이스하키 포워드 훈련법)\">
+    <button onclick=\"sendMessage()\">전송</button>
+</div>
+
+<script>
+function addMessage(text, sender) {
+    let box = document.getElementById(\"chat-box\");
+    let div = document.createElement(\"div\");
+    div.className = sender === \"user\" ? \"msg-user\" : \"msg-bot\";
+    div.innerText = text;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+}
+
+async function sendMessage() {
+    let q = document.getElementById(\"question\").value;
+    if (!q) return;
+
+    addMessage(q, \"user\");
+    document.getElementById(\"question\").value = "";
+
+    let response = await fetch(\"/ask\", {
+        method: \"POST\",
+        headers: { \"Content-Type\": \"application/json\" },
+        body: JSON.stringify({ question: q })
+    });
+
+    let data = await response.json();
+    addMessage(data.answer, \"bot\");
+}
+</script>
+
+</body>
+</html>
